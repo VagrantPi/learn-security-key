@@ -1,0 +1,6 @@
+.DS_Store
+.superpowers/
+.gstack/
+# 練習產生的金鑰和簽章
+*.pem
+*.bin
