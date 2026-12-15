@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>首頁｜學習 Security Key</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🔑%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{var r=document.documentElement,t=localStorage.getItem("lsk_theme");if(t)r.setAttribute("data-theme",t);if(localStorage.getItem("lsk_sidebar")==="collapsed")r.classList.add("side-collapsed")}catch(e){}</script>
+</head>
+<body>
+<header class="bar"><div class="in"><button class="sidetoggle" id="sideBtn" aria-label="側邊欄" title="側邊欄">☰</button><a class="brand" href="index.html">學習 Security Key</a><button class="toggle" id="themeBtn" aria-label="切換深淺色">◐</button></div></header>
+<div class="wrap"><div class="layout">
+<aside class="side"><nav class="outline" aria-label="章節"><a class="lhead cur" href="index.html">課程首頁</a><a class="lhead" href="ch01/index.html">1. FIDO2 是什麼？</a><span class="lhead muted">2. 公鑰、私鑰與簽章</span><span class="lhead muted">3. WebAuthn 資料</span><span class="lhead muted">4. CTAP2 溝通方式</span><span class="lhead muted">5. 保管金鑰</span><span class="lhead muted">6. UP、UV 與漏洞</span><span class="lhead muted">7. 動手做</span><span class="lhead muted">8. 後量子加密</span></nav></aside>
+<main class="content">
+<span class="eyebrow">從 FIDO2 到後量子加密</span>
+<h1>學習 Security Key</h1>
+<p class="lead">從零理解 security key 如何運作，最後做出一個學習用的軟體版。不需要密碼學背景。</p>
+<div class="note">每章先用白話講概念，再讓你在網頁上操作，最後做自我檢查。進度只存在這台電腦的瀏覽器。</div>
+<a class="card" href="ch01/index.html" data-quiz="ch01" data-total="5"><span class="n">第 1 章</span><span class="prog"></span><h3>FIDO2 是什麼？</h3><p>兩個協定的分工、註冊與登入、為什麼能防釣魚。可以在網頁上真的註冊一次。</p></a>
+<div class="card soon"><span class="n">第 2 章</span><span class="prog">規劃中</span><h3>公鑰、私鑰與簽章</h3><p>簽章怎麼產生和驗證，為什麼不能從公鑰推回私鑰</p></div>
+<div class="card soon"><span class="n">第 3 章</span><span class="prog">規劃中</span><h3>WebAuthn：網站與瀏覽器交換什麼</h3><p>逐欄看懂註冊和登入的資料</p></div>
+<div class="card soon"><span class="n">第 4 章</span><span class="prog">規劃中</span><h3>CTAP2：瀏覽器如何與 security key 溝通</h3><p>CBOR、指令，以及 USB、NFC、藍牙</p></div>
+<div class="card soon"><span class="n">第 5 章</span><span class="prog">規劃中</span><h3>Security key 如何保管金鑰</h3><p>安全元件、credential ID 和計數器</p></div>
+<div class="card soon"><span class="n">第 6 章</span><span class="prog">規劃中</span><h3>UP、UV 與真實漏洞案例</h3><p>用真實程式碼看「使用者同意」怎麼出錯</p></div>
+<div class="card soon"><span class="n">第 7 章</span><span class="prog">規劃中</span><h3>動手做一個軟體 security key</h3><p>把前面的內容組起來</p></div>
+<div class="card soon"><span class="n">第 8 章</span><span class="prog">規劃中</span><h3>後量子加密與 ML-DSA</h3><p>量子電腦會影響什麼，FIDO2 怎麼換演算法</p></div>
+<footer>補充教材：<a href="https://github.com/fmeum/WearAuthn">WearAuthn</a>，把 Wear OS 手錶變成 security key 的開源 app。<br>教材裡的程式和金鑰只供學習，不要用來保護真正的帳號。</footer>
+</main></div></div>
+<script src="assets/app.js"></script>
+
+</body>
+</html>

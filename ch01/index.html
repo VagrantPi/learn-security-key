@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 1 章　FIDO2 是什麼？｜學習 Security Key</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🔑%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="../assets/style.css">
+<script>try{var r=document.documentElement,t=localStorage.getItem("lsk_theme");if(t)r.setAttribute("data-theme",t);if(localStorage.getItem("lsk_sidebar")==="collapsed")r.classList.add("side-collapsed")}catch(e){}</script>
+</head>
+<body>
+<header class="bar"><div class="in"><button class="sidetoggle" id="sideBtn" aria-label="側邊欄" title="側邊欄">☰</button><a class="brand" href="../index.html">學習 Security Key</a><button class="toggle" id="themeBtn" aria-label="切換深淺色">◐</button></div></header>
+<div class="wrap"><div class="layout">
+<aside class="side"><nav class="outline" aria-label="章節"><a class="lhead" href="../index.html">課程首頁</a><a class="lhead cur" href="../ch01/index.html">1. FIDO2 是什麼？</a><div class="sidenav"><a href="#s1">一句話版本</a><a href="#s2">兩個協定</a><a href="#s3">一對鑰匙</a><a href="#s4">註冊與登入</a><a href="#s5">防釣魚</a><a href="#s6">必懂名詞</a><a href="#s7">真的做一次</a><a href="#s8">簽章實驗</a><a href="#s9">WearAuthn 對照</a><a href="#s10">自我檢查</a></div><span class="lhead muted">2. 公鑰、私鑰與簽章</span><span class="lhead muted">3. WebAuthn 資料</span><span class="lhead muted">4. CTAP2 溝通方式</span><span class="lhead muted">5. 保管金鑰</span><span class="lhead muted">6. UP、UV 與漏洞</span><span class="lhead muted">7. 動手做</span><span class="lhead muted">8. 後量子加密</span></nav></aside>
+<main class="content">
+<div class="crumb"><a href="../index.html">首頁</a> / 第 1 章</div>
+<span class="eyebrow">第 1 章</span>
+<h1>FIDO2 是什麼？</h1>
+<p class="lead">不需要密碼學背景。這一章有 5 個可以操作的互動。</p>
+<p>這一章會學到：</p>
+<ul><li>FIDO2 由哪兩個協定組成，各管哪一段</li><li>註冊和登入時，網站、瀏覽器、security key 各做了什麼</li><li>為什麼它能防釣魚，以及它防不了什麼</li></ul>
+
+<h2 class="sec" id="s1">1. 一句話版本</h2>
+<p><strong>FIDO2 是一套登入標準，由 WebAuthn 和 CTAP2 兩個協定組成。</strong>它讓裝置用「金鑰簽章」證明你的身分，不需要把祕密交給網站。</p>
+
+<h2 class="sec" id="s2">2. 兩個協定各管一段</h2>
+<div class="tblwrap"><table class="tbl"><thead><tr><th>協定</th><th>誰和誰溝通</th><th>誰制定</th></tr></thead><tbody><tr><td><strong>WebAuthn</strong></td><td>網站 ↔ 瀏覽器</td><td>W3C</td></tr><tr><td><strong>CTAP2</strong></td><td>瀏覽器／作業系統 ↔ 外接的驗證裝置</td><td>FIDO Alliance</td></tr></tbody></table></div>
+<p>瀏覽器是中間人：對網站說 WebAuthn，對 security key 說 CTAP2。</p>
+<p>如果用的是電腦內建的 Touch ID 或 Windows Hello，驗證裝置就在電腦裡，通常不會用到 CTAP2。</p>
+<div class="note">💡 補充：CTAP2 的前身是 <strong>U2F</strong>，現在也稱為 CTAP1。許多 security key 兩種都支援。</div>
+
+<h2 class="sec" id="s3">3. 核心概念：一對鑰匙</h2>
+<p>每次註冊都會產生一對數學上相關的鑰匙：</p>
+<div class="tblwrap"><table class="tbl"><thead><tr><th></th><th>誰持有</th><th>用途</th></tr></thead><tbody><tr><td>🔑 <strong>私鑰</strong></td><td>你的驗證裝置</td><td>產生簽章</td></tr><tr><td>🔓 <strong>公鑰</strong></td><td>網站</td><td>檢查簽章</td></tr></tbody></table></div>
+<p>可以把私鑰想成印章，公鑰想成印鑑卡。看著印鑑卡能核對印章，但不能拿它來蓋章。</p>
+<p>和密碼比較：</p>
+<div class="tblwrap"><table class="tbl"><thead><tr><th></th><th>密碼</th><th>FIDO2</th></tr></thead><tbody><tr><td>網站存什麼</td><td>密碼的雜湊</td><td>公鑰</td></tr><tr><td>網站資料庫外洩</td><td>攻擊者可以離線猜密碼</td><td>公鑰不能用來登入</td></tr><tr><td>登入時送出什麼</td><td>密碼本身</td><td>一次性的簽章</td></tr><tr><td>不同網站</td><td>常有人重複使用</td><td>每次註冊都是新的鑰匙</td></tr></tbody></table></div>
+
+<h2 class="sec" id="s4">4. 註冊與登入：一步一步看</h2>
+<p>先走「註冊」，再走「登入」。每一步注意三個角色各拿到什麼，尤其是 🔑 私鑰在哪裡。</p>
+<div class="lab"><h3>🧪 互動：三個角色的流程</h3>
+<div class="btns"><button type="button" id="mode-register">註冊</button><button type="button" id="mode-login">登入</button></div>
+<div class="flow"><div class="wire empty" id="wire"></div><div class="actor" id="actor0"></div><div class="actor" id="actor1"></div><div class="actor" id="actor2"></div></div>
+<div class="msg" id="flowText" aria-live="polite"></div>
+<div class="btns"><button type="button" id="flowPrev">上一步</button><button type="button" class="primary" id="flowNext">下一步</button></div></div>
+<ul><li><strong>challenge</strong>：網站每次產生的一段隨機資料。</li><li><strong>credential ID</strong>：這組鑰匙的編號，下次登入時用來找出它。</li><li><strong>clientDataJSON</strong>：瀏覽器把 challenge 和目前的網址放在一起的資料。security key 只收到它的雜湊。</li></ul>
+
+<h2 class="sec" id="s5">5. 為什麼能防釣魚？</h2>
+<p>假設你的 security key 已經註冊過 <code>github.com</code>。攻擊者做了很像的 <code>g1thub.com</code>，想騙到 GitHub 的簽章。試試看有沒有辦法成功：</p>
+<div class="lab"><h3>🧪 互動：你來當攻擊者</h3>
+<div class="pick"><label>受害者目前打開的網站<select id="pHost"><option>g1thub.com</option><option>github.com</option><option>login.github.com</option></select></label><label>網頁要求哪個網站的鑰匙（RP ID）<select id="pRp"><option>github.com</option><option>g1thub.com</option></select></label></div>
+<ul class="checks" id="pChecks" aria-live="polite"></ul><div id="pOut"></div></div>
+<p>就算中間有人轉送資料，簽章也包含 RP ID 和網址資訊，真正的網站檢查時會發現不符。</p>
+<div class="key">📌 <strong>記住</strong>：檢查網域的是程式，不是你的眼睛。</div>
+<p>一次性簡訊驗證碼沒有這項保護，因為你可能會親手把它輸入假網站。</p>
+<h3>FIDO2 防不了什麼</h3>
+<ul><li>電腦中了惡意軟體，登入後的 session 被偷走</li><li>網站還留著較弱的登入方式，例如簡訊或客服重設</li><li>你在裝置上替不認識的請求按下同意</li><li>驗證裝置本身有漏洞</li></ul>
+
+<h2 class="sec" id="s6">6. 必懂名詞</h2>
+<div class="tblwrap"><table class="tbl"><thead><tr><th>名詞</th><th>白話</th></tr></thead><tbody><tr><td><strong>RP</strong>（Relying Party）</td><td>你要登入的網站</td></tr><tr><td><strong>RP ID</strong></td><td>網站的識別名稱，通常是網域，例如 <code>github.com</code></td></tr><tr><td><strong>Authenticator</strong></td><td>保管私鑰並簽章的裝置或軟體</td></tr><tr><td><strong>UP</strong>（User Presence）</td><td>確認「有人在場」，例如碰一下</td></tr><tr><td><strong>UV</strong>（User Verification）</td><td>確認「是本人」，例如 PIN 或指紋</td></tr></tbody></table></div>
+<div class="key">📌 <strong>記住</strong>：UP 不等於 UV。撿到你鑰匙的人也能碰一下，但不知道你的 PIN。</div>
+<p><strong>Passkey</strong> 是以 FIDO2 為基礎、可用來無密碼登入的憑證。有些存在單一裝置裡，有些會透過雲端加密同步。所以「私鑰永遠不離開裝置」只適用前者，但兩者都不會把私鑰交給網站。</p>
+
+<h2 class="sec" id="s7">7. 真的做一次</h2>
+<p>這次不是模擬。下面會呼叫瀏覽器真正的 WebAuthn，可以用 Touch ID、手機或 security key。</p>
+<div class="lab"><h3>🧪 互動：用你的裝置註冊和登入</h3>
+<p class="status">這個網站沒有伺服器，「網站」的角色由這個網頁扮演，資料不會傳出去。重新整理後，網頁就會忘記你的公鑰。</p>
+<div class="btns"><button type="button" class="primary" id="bReg">註冊</button><button type="button" id="bLogin" disabled>用它登入</button></div>
+<div id="realOut" aria-live="polite"></div><ul class="checks" id="realChecks"></ul><dl class="vals" id="realData"></dl></div>
+<div class="note">你的裝置可能會留下一筆名為「學習用帳號」的 passkey。做完後，可以到系統的密碼或 passkey 設定刪除。</div>
+<p>✏️ 觀察看看：「有驗證是本人」是「是」還是「否」？用 Touch ID 和只用手碰 security key，結果可能不同。</p>
+
+<h2 class="sec" id="s8">8. 簽章實驗：試著攻擊它</h2>
+<p>這裡用瀏覽器產生真正的 P-256 鑰匙，也就是 FIDO2 最常用的 ES256 演算法所用的曲線。先照順序做一次，再試兩種攻擊。</p>
+<div class="lab"><h3>🧪 互動：簽章、驗證、攻擊</h3>
+<div class="btns"><button type="button" class="primary" id="bKey">① 產生鑰匙</button><button type="button" id="bChal">② 網站出新題目</button><button type="button" id="bSign">③ 用私鑰簽章</button><button type="button" id="bVerify">④ 網站驗證</button></div>
+<div class="btns"><button type="button" class="evil" id="bEvil">😈 攻擊者用自己的鑰匙簽</button></div>
+<div class="msg" id="signOut" aria-live="polite">按「① 產生鑰匙」開始。</div>
+<dl class="vals"><dt>🔑 私鑰</dt><dd id="vKey"></dd><dt>🔓 公鑰</dt><dd id="vPub"></dd><dt>🎲 challenge</dt><dd id="vChal"></dd><dt>✍️ 簽章</dt><dd id="vSig"></dd></dl></div>
+<p>✏️ 要試的攻擊：</p>
+<ol><li><strong>重複使用舊簽章</strong>：驗證成功後，按②換題目，不要重新簽章，直接按④。</li><li><strong>假冒你</strong>：按 😈，再按④。</li></ol>
+<details class="box"><summary>想在終端機做同樣的事？</summary>
+<p>逐段執行。這裡只模擬簽章與驗證，不是完整的 FIDO2。</p>
+<div class="code"><span class="lang">bash</span><pre><code>cd "$(mktemp -d)"
+
+# 產生一對鑰匙
+openssl ecparam -name prime256v1 -genkey -noout -out private.pem
+openssl ec -in private.pem -pubout -out public.pem
+
+# 出題、簽章、驗證，應該顯示 Verified OK
+openssl rand -hex 32 &gt; challenge.txt
+openssl dgst -sha256 -sign private.pem -out signature.bin challenge.txt
+openssl dgst -sha256 -verify public.pem -signature signature.bin challenge.txt
+
+# 換了題目，舊簽章會驗證失敗
+# 依 openssl 版本，會顯示 Error Verifying Data 或 Verification failure
+openssl rand -hex 32 &gt; challenge.txt
+openssl dgst -sha256 -verify public.pem -signature signature.bin challenge.txt
+</code></pre></div></details>
+
+<h2 class="sec" id="s9">9. 補充教材：在 WearAuthn 找到這些概念</h2>
+<p><a href="https://github.com/fmeum/WearAuthn">WearAuthn</a> 是把手錶變成 security key 的開源 app，所以它扮演的是流程圖裡最右邊的角色。</p>
+<div class="note">第一次讀可以跳過這節。想看真實程式碼時，每次只找一列，不需要讀懂整個檔案。</div>
+<div class="tblwrap"><table class="tbl"><thead><tr><th>本章概念</th><th>位置</th><th>看什麼</th></tr></thead><tbody><tr><td>註冊與登入的入口</td><td><a href="https://github.com/fmeum/WearAuthn/blob/e9a310061eddf6ce6b903357488eda26ae1a7e56/authenticator/src/main/java/me/henneke/wearauthn/fido/ctap2/Authenticator.kt#L27">Authenticator.kt:27</a></td><td><code>MakeCredential</code> 是註冊，<code>GetAssertion</code> 是登入</td></tr><tr><td>請使用者確認</td><td><a href="https://github.com/fmeum/WearAuthn/blob/e9a310061eddf6ce6b903357488eda26ae1a7e56/authenticator/src/main/java/me/henneke/wearauthn/fido/ctap2/Authenticator.kt#L207">Authenticator.kt:207</a></td><td>沒有同意就回傳錯誤</td></tr><tr><td>產生一對鑰匙</td><td><a href="https://github.com/fmeum/WearAuthn/blob/e9a310061eddf6ce6b903357488eda26ae1a7e56/authenticator/src/main/java/me/henneke/wearauthn/fido/context/Keystore.kt#L172">Keystore.kt:172</a></td><td><code>secp256r1</code> 是 P-256 的另一個名稱</td></tr><tr><td>用私鑰簽章</td><td><a href="https://github.com/fmeum/WearAuthn/blob/e9a310061eddf6ce6b903357488eda26ae1a7e56/authenticator/src/main/java/me/henneke/wearauthn/fido/context/Keystore.kt#L489">Keystore.kt:489</a></td><td><code>SHA256withECDSA</code> 對應 ES256</td></tr><tr><td>鑰匙綁定網站</td><td><a href="https://github.com/fmeum/WearAuthn/blob/e9a310061eddf6ce6b903357488eda26ae1a7e56/authenticator/src/main/java/me/henneke/wearauthn/fido/context/Keystore.kt#L589">Keystore.kt:589</a></td><td>用 <code>rpIdHash</code> 檢查 credential ID 是否屬於這個網站</td></tr></tbody></table></div>
+<p>WearAuthn 是真實專案，<strong>不代表每個做法都是範本</strong>。例如它透過 NFC 使用時，會直接把「靠近」當成使用者同意。之後講到 UP 和 UV 時，會拿這點當案例討論。</p>
+
+<h2 class="sec" id="s10">10. 自我檢查</h2>
+<p id="quizScore" class="status" aria-live="polite"></p>
+<div id="quiz"></div>
+<div class="btns"><button type="button" id="quizReset">重新作答</button></div>
+
+<h3>延伸閱讀</h3>
+<ul><li><a href="https://www.w3.org/TR/webauthn-3/">WebAuthn 規格（W3C）</a>：目前只要看前面的使用情境</li><li><a href="https://fidoalliance.org/specifications/download/">CTAP 規格入口（FIDO Alliance）</a>：第 4 章再看即可</li></ul>
+<div class="nav"><a href="../index.html">← 回課程首頁</a></div>
+<footer>下一章：公鑰、私鑰與簽章（規劃中）</footer>
+</main></div></div>
+<script src="../assets/app.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>
